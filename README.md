@@ -1,7 +1,7 @@
 # Celebra — Birthday Planner
 
 
-![Prévia do painel Celebra](docs/preview.png)
+![Prévia do painel Celebra](preview.png)
 
 Aplicação web em Go para organizar aniversários de forma simples e profissional. O painel reúne informações da festa, lista de convidados, confirmações de presença e checklist de preparativos em uma única experiência responsiva.
 
