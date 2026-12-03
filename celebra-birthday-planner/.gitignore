@@ -1,0 +1,13 @@
+# Dados locais e arquivos enviados
+data/store.json
+data/uploads/*
+!data/uploads/.gitkeep
+
+# Binários e cobertura
+celebra
+coverage.out
+
+# Sistema e editores
+.DS_Store
+.vscode/
+.idea/

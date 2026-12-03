@@ -1,0 +1,6 @@
+.git
+.github
+data/store.json
+data/uploads/*
+coverage.out
+celebra

@@ -1,0 +1,270 @@
+{{define "index.html"}}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Celebra: painel completo para organizar aniversário, convidados, confirmações e checklist.">
+  <meta name="theme-color" content="#fff8ef">
+  <title>{{.Title}}</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#inicio" aria-label="Celebra — início">
+        <span class="brand-mark" aria-hidden="true">C</span>
+        <span><strong>Celebra</strong><small>Birthday planner</small></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">
+        <span></span><span></span><span></span><span class="sr-only">Abrir menu</span>
+      </button>
+      <nav id="main-nav" class="main-nav" aria-label="Navegação principal">
+        <a href="#visao-geral">Visão geral</a>
+        <a href="#evento">Evento</a>
+        <a href="#convidados">Convidados</a>
+        <a href="#checklist">Checklist</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section id="inicio" class="hero">
+      <div class="confetti confetti-one" aria-hidden="true"></div>
+      <div class="confetti confetti-two" aria-hidden="true"></div>
+      <div class="shell hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="status-dot"></span> Tudo pronto para comemorar</p>
+          <h1>Planeje momentos.<br><span>Celebre pessoas.</span></h1>
+          <p class="hero-text">Um painel simples e bonito para organizar seu aniversário, acompanhar confirmações e não esquecer nenhum detalhe.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#evento">Configurar festa</a>
+            <a class="button button-ghost" href="#convidados">Ver convidados</a>
+          </div>
+          <ul class="feature-tags" aria-label="Recursos do sistema">
+            <li>Lista de convidados</li><li>Confirmações</li><li>Checklist</li>
+          </ul>
+        </div>
+
+        <article class="event-card" data-event-date="{{.EventISO}}">
+          <div class="event-card-top">
+            <span>Próxima celebração</span>
+            <span class="event-chip">Planejamento ativo</span>
+          </div>
+          <div class="event-card-body">
+            <div class="date-tile" aria-hidden="true"><span>✦</span></div>
+            <div class="event-card-copy">
+              <p>{{if .Party.Theme}}{{.Party.Theme}}{{else}}Aniversário{{end}}</p>
+              <h2>{{.Party.Celebrant}}</h2>
+              <span>{{.EventLabel}}</span>
+              {{if .Party.Location}}<small>Local · {{.Party.Location}}</small>{{end}}
+            </div>
+          </div>
+          <div class="countdown" aria-label="Contagem regressiva">
+            <div><strong data-count="days">—</strong><span>dias</span></div>
+            <div><strong data-count="hours">—</strong><span>horas</span></div>
+            <div><strong data-count="minutes">—</strong><span>minutos</span></div>
+          </div>
+          <p class="countdown-empty" hidden>Defina a data da festa para ativar a contagem regressiva.</p>
+        </article>
+      </div>
+    </section>
+
+    {{if .Message}}
+    <div class="shell flash-wrap">
+      <div class="flash flash-{{.MessageType}}" role="status">
+        <span class="flash-icon" aria-hidden="true">{{if eq .MessageType "error"}}!{{else}}✓{{end}}</span>
+        <span>{{.Message}}</span>
+        <button type="button" class="flash-close" aria-label="Fechar aviso">×</button>
+      </div>
+    </div>
+    {{end}}
+
+    <section id="visao-geral" class="section section-overview">
+      <div class="shell">
+        <div class="section-heading">
+          <div><p class="eyebrow">Visão geral</p><h2>O plano da festa, em números</h2></div>
+          <p>Os indicadores são atualizados automaticamente a cada confirmação e tarefa concluída.</p>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-icon">01</span><strong>{{.Stats.Guests}}</strong><p>Convidados</p><small>Na lista total</small></article>
+          <article class="stat-card stat-confirmed"><span class="stat-icon">02</span><strong>{{.Stats.Confirmed}}</strong><p>Confirmados</p><small>Presenças garantidas</small></article>
+          <article class="stat-card"><span class="stat-icon">03</span><strong>{{.Stats.Pending}}</strong><p>Pendentes</p><small>Aguardando resposta</small></article>
+          <article class="stat-card stat-accent"><span class="stat-icon">04</span><strong>{{.Stats.Progress}}<em>%</em></strong><p>Checklist</p><small>{{.Stats.TasksDone}} de {{.Stats.Tasks}} tarefas</small></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="evento" class="section section-soft">
+      <div class="shell setup-grid">
+        <div class="setup-intro">
+          <p class="eyebrow">Informações da festa</p>
+          <h2>Comece pelo essencial.</h2>
+          <p>Defina quando e onde será a comemoração. Essas informações alimentam o resumo e a contagem regressiva do painel.</p>
+          <div class="setup-note"><span>✦</span><p><strong>Dica de organização</strong>Complete o evento antes de enviar os convites para compartilhar informações consistentes.</p></div>
+        </div>
+        <form class="panel event-form" action="/party/update" method="post">
+          <div class="form-heading"><span>01</span><div><strong>Detalhes do aniversário</strong><small>Você pode alterar tudo depois</small></div></div>
+          <div class="form-grid">
+            <label class="field field-wide"><span>Nome do aniversariante ou evento</span><input type="text" name="celebrant" value="{{.Party.Celebrant}}" maxlength="80" placeholder="Ex.: Aniversário da Judyson" required></label>
+            <label class="field"><span>Data</span><input type="date" name="date" value="{{.Party.Date}}"></label>
+            <label class="field"><span>Horário</span><input type="time" name="time" value="{{.Party.Time}}"></label>
+            <label class="field field-wide"><span>Local</span><input type="text" name="location" value="{{.Party.Location}}" maxlength="140" placeholder="Salão, endereço ou ponto de referência"></label>
+            <label class="field"><span>Tema da festa</span><input type="text" name="theme" value="{{.Party.Theme}}" maxlength="80" placeholder="Ex.: Noite tropical"></label>
+            <label class="field"><span>Mensagem curta</span><input type="text" name="message" value="{{.Party.Message}}" maxlength="300" placeholder="Uma frase especial para a celebração"></label>
+          </div>
+          <button class="button button-primary button-wide" type="submit">Salvar informações da festa</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="convidados" class="section">
+      <div class="shell">
+        <div class="section-heading">
+          <div><p class="eyebrow">Lista de convidados</p><h2>Todo mundo importante, em um só lugar</h2></div>
+          <p>Cadastre pessoas em lote, acompanhe respostas e mantenha observações úteis.</p>
+        </div>
+
+        <details class="panel batch-panel" {{if eq .Stats.Guests 0}}open{{end}}>
+          <summary>
+            <span class="summary-icon">＋</span>
+            <span><strong>Adicionar convidados em lote</strong><small>Até cinco familiares e cinco amigos por vez</small></span>
+            <span class="summary-action">Abrir formulário</span>
+          </summary>
+          <form class="batch-form" action="/guests/batch" method="post" enctype="multipart/form-data">
+            <div class="batch-grid">
+              <fieldset class="group-fieldset group-familia">
+                <legend><span class="group-badge">FA</span> Família</legend>
+                <div class="slot-list">
+                  {{range $index := seq 5}}
+                  <div class="guest-slot">
+                    <span class="slot-number">{{add $index 1}}</span>
+                    <label class="field slot-name"><span>Nome</span><input type="text" name="familia_name_{{$index}}" maxlength="80" placeholder="Nome do convidado"></label>
+                    <label class="file-control"><span>Foto opcional</span><input class="file-input" type="file" name="familia_photo_{{$index}}" accept="image/jpeg,image/png,image/webp"><span class="file-label">Selecionar imagem</span></label>
+                  </div>
+                  {{end}}
+                </div>
+              </fieldset>
+              <fieldset class="group-fieldset group-amigos">
+                <legend><span class="group-badge">AM</span> Amigos</legend>
+                <div class="slot-list">
+                  {{range $index := seq 5}}
+                  <div class="guest-slot">
+                    <span class="slot-number">{{add $index 1}}</span>
+                    <label class="field slot-name"><span>Nome</span><input type="text" name="amigos_name_{{$index}}" maxlength="80" placeholder="Nome do convidado"></label>
+                    <label class="file-control"><span>Foto opcional</span><input class="file-input" type="file" name="amigos_photo_{{$index}}" accept="image/jpeg,image/png,image/webp"><span class="file-label">Selecionar imagem</span></label>
+                  </div>
+                  {{end}}
+                </div>
+              </fieldset>
+            </div>
+            <p class="form-note">Campos vazios são ignorados. Imagens JPG, PNG ou WebP de até 5 MB.</p>
+            <button class="button button-primary button-wide" type="submit">Adicionar todos os convidados</button>
+          </form>
+        </details>
+
+        <div class="guest-toolbar" aria-label="Filtros da lista">
+          <div><strong>{{.Stats.Guests}} pessoas</strong><span>{{.Stats.Confirmed}} confirmadas · {{.Stats.Pending}} pendentes · {{.Stats.Declined}} não vão</span></div>
+          <div class="filter-buttons">
+            <button class="filter-button is-active" type="button" data-filter="todos">Todos</button>
+            <button class="filter-button" type="button" data-filter="confirmado">Confirmados</button>
+            <button class="filter-button" type="button" data-filter="pendente">Pendentes</button>
+          </div>
+        </div>
+
+        <div class="group-columns">
+          {{range .Groups}}
+          <article class="panel guest-panel group-{{.Slug}}">
+            <header class="panel-header">
+              <div><span class="group-badge group-badge-large">{{.Icon}}</span><div><p>Grupo</p><h3>{{.Name}}</h3></div></div>
+              <span class="count-pill">{{len .Guests}} pessoa(s)</span>
+            </header>
+            {{if .Guests}}
+            <ul class="guest-list">
+              {{range .Guests}}
+              <li class="guest-item" data-guest-status="{{statusSlug .RSVP}}">
+                <div class="avatar">{{if .Photo}}<img src="{{.Photo}}" alt="Foto de {{.Name}}">{{else}}<span>{{initials .Name}}</span>{{end}}</div>
+                <div class="guest-copy"><strong>{{.Name}}</strong><small>{{if .Notes}}{{.Notes}}{{else}}Sem observações{{end}}</small></div>
+                <form class="quick-rsvp" action="/guests/rsvp" method="post">
+                  <input type="hidden" name="id" value="{{.ID}}">
+                  <label><span class="sr-only">Confirmação de {{.Name}}</span><select name="rsvp" class="status-select status-{{statusSlug .RSVP}}" data-auto-submit>
+                    <option value="Pendente" {{if eq .RSVP "Pendente"}}selected{{end}}>Pendente</option>
+                    <option value="Confirmado" {{if eq .RSVP "Confirmado"}}selected{{end}}>Confirmado</option>
+                    <option value="Não vai" {{if eq .RSVP "Não vai"}}selected{{end}}>Não vai</option>
+                  </select></label>
+                </form>
+                <details class="item-menu">
+                  <summary aria-label="Editar {{.Name}}">•••</summary>
+                  <div class="item-popover">
+                    <form action="/guests/update" method="post" enctype="multipart/form-data">
+                      <input type="hidden" name="id" value="{{.ID}}">
+                      <label>Nome<input type="text" name="name" value="{{.Name}}" maxlength="80" required></label>
+                      <label>Grupo<select name="group"><option value="Família" {{if eq .Group "Família"}}selected{{end}}>Família</option><option value="Amigos" {{if eq .Group "Amigos"}}selected{{end}}>Amigos</option></select></label>
+                      <label>Confirmação<select name="rsvp"><option value="Pendente" {{if eq .RSVP "Pendente"}}selected{{end}}>Pendente</option><option value="Confirmado" {{if eq .RSVP "Confirmado"}}selected{{end}}>Confirmado</option><option value="Não vai" {{if eq .RSVP "Não vai"}}selected{{end}}>Não vai</option></select></label>
+                      <label>Observação<input type="text" name="notes" value="{{.Notes}}" maxlength="180" placeholder="Acompanhante, restrição alimentar..."></label>
+                      <label>Nova foto<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
+                      <button class="button button-small button-primary" type="submit">Salvar alterações</button>
+                    </form>
+                    <form action="/guests/delete" method="post" class="delete-form" data-confirm="Excluir este convidado da lista?">
+                      <input type="hidden" name="id" value="{{.ID}}"><button class="text-danger" type="submit">Excluir convidado</button>
+                    </form>
+                  </div>
+                </details>
+              </li>
+              {{end}}
+            </ul>
+            {{else}}
+            <div class="empty-state"><span>♡</span><strong>Ninguém neste grupo ainda</strong><p>Use o cadastro em lote para começar a lista.</p></div>
+            {{end}}
+          </article>
+          {{end}}
+        </div>
+      </div>
+    </section>
+
+    <section id="checklist" class="section checklist-section">
+      <div class="shell checklist-grid">
+        <div class="checklist-summary">
+          <p class="eyebrow">Checklist inteligente</p>
+          <h2>Menos correria.<br>Mais comemoração.</h2>
+          <p>Transforme os preparativos em passos simples e acompanhe o avanço até o grande dia.</p>
+          <div class="progress-card">
+            <div class="progress-ring" data-progress="{{.Stats.Progress}}"><span>{{.Stats.Progress}}<small>%</small></span></div>
+            <div><strong>{{.Stats.TasksDone}} de {{.Stats.Tasks}} tarefas</strong><p>{{if eq .Stats.Progress 100}}Tudo pronto para celebrar!{{else}}Continue: cada detalhe conta.{{end}}</p></div>
+          </div>
+          <form class="quick-task-form" action="/tasks/add" method="post">
+            <label class="field"><span>Nova tarefa</span><input type="text" name="title" maxlength="120" placeholder="Ex.: Reservar fotógrafo" required></label>
+            <label class="field"><span>Categoria</span><select name="category"><option>Organização</option><option>Comidas</option><option>Decoração</option><option>Convidados</option><option>Entretenimento</option><option>Geral</option></select></label>
+            <button class="button button-primary" type="submit">Adicionar tarefa</button>
+          </form>
+        </div>
+
+        <article class="panel task-panel">
+          <header class="panel-header"><div><span class="check-icon">✓</span><div><p>Preparativos</p><h3>Lista de tarefas</h3></div></div><span class="count-pill">{{.Stats.TasksDone}} concluídas</span></header>
+          {{if .Tasks}}
+          <ul class="task-list">
+            {{range .Tasks}}
+            <li class="task-item {{if .Done}}is-done{{end}}">
+              <form action="/tasks/toggle" method="post"><input type="hidden" name="id" value="{{.ID}}"><button class="task-toggle" type="submit" aria-label="{{if .Done}}Reabrir{{else}}Concluir{{end}} tarefa">{{if .Done}}✓{{end}}</button></form>
+              <div><strong>{{.Title}}</strong><small>{{.Category}}</small></div>
+              <form action="/tasks/delete" method="post" class="delete-form" data-confirm="Excluir esta tarefa?"><input type="hidden" name="id" value="{{.ID}}"><button class="task-delete" type="submit" aria-label="Excluir {{.Title}}">×</button></form>
+            </li>
+            {{end}}
+          </ul>
+          {{else}}
+          <div class="empty-state"><span>✓</span><strong>Nenhuma tarefa pendente</strong><p>Adicione o primeiro item do planejamento.</p></div>
+          {{end}}
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell"><a class="brand brand-footer" href="#inicio"><span class="brand-mark">C</span><span><strong>Celebra</strong><small>Birthday planner</small></span></a><p>Feito para transformar organização em boas lembranças.</p></div>
+  </footer>
+</body>
+</html>
+{{end}}
